@@ -18,6 +18,8 @@ with Framewise.Timeline;
 
 package Framewise.Session is
 
+   subtype Track_Id is Framewise.Timeline.Track_Id;
+
    Max_History : constant := 4096;
 
    type Session is limited private;

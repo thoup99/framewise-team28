@@ -65,12 +65,16 @@ package body Editor_Cursors is
             Overlay_Count (Win) = 0
             and then Has_State (+Tracks, State_Hovered));
 
-         --  Keep tracking horizontal movement during a clip drag,
-         --  even when the pointer moves above or below the track.
+         --  Keep tracking both mouse axes during a clip drag,
+         --  even when the pointer moves outside the track widget.
+         --  This allows the preview to follow the destination track.
          if T.Drag_Active
-           and then T.Drag_Current_X /= Pixel_Type (X)
+           and then
+             (T.Drag_Current_X /= Pixel_Type (X)
+              or else T.Drag_Current_Y /= Pixel_Type (Y))
          then
             T.Drag_Current_X := Pixel_Type (X);
+            T.Drag_Current_Y := Pixel_Type (Y);
             Mark_Dirty (+Tracks);
          end if;
 

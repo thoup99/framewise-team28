@@ -32,8 +32,13 @@ package Timeline_View is
       Drag_Modifiers  : Adi.SDL.Events.SDL_Keymod := 0;
       Drag_Active     : Boolean := False;
       Drag_Name       : Ada.Strings.Unbounded.Unbounded_String;
+
+      --  Track both mouse axes so clips can move between tracks.
       Drag_Start_X    : Adi.Core.Pixel_Type := 0.0;
+      Drag_Start_Y    : Adi.Core.Pixel_Type := 0.0;
       Drag_Current_X  : Adi.Core.Pixel_Type := 0.0;
+      Drag_Current_Y  : Adi.Core.Pixel_Type := 0.0;
+
       Drag_Start_Time : Long_Float := 0.0;
       Drag_Trim_Left  : Boolean := False;
       Drag_Trim_Right : Boolean := False;
@@ -52,10 +57,13 @@ package Timeline_View is
 
    procedure Set_Razor_Pointer (W : in out Track_Widget;
       X, Y : Adi.Core.Pixel_Type; Active : Boolean);
+
    --  Coordinates use widget geometry, as in the drag handlers.
    function Clip_At (W : Track_Widget; X, Y : Adi.Core.Pixel_Type) return String;
+
    function Cursor_At (W : Track_Widget; X, Y : Adi.Core.Pixel_Type)
       return Adi.SDL.Mouse.SDL_SystemCursor;
+
    function Preview_Text
      (Seq : Framewise.Session.Sequence_View; At_Time : Framewise.Time) return String;
 
@@ -69,8 +77,8 @@ package Timeline_View is
       Clicks : Natural := 1);
 
    overriding procedure On_Mouse_Move
-      (W    : in out Track_Widget;
-       X, Y : Adi.Core.Pixel_Type);
+     (W    : in out Track_Widget;
+      X, Y : Adi.Core.Pixel_Type);
 
    overriding procedure On_Mouse_Up
      (W      : in out Track_Widget;
@@ -78,12 +86,16 @@ package Timeline_View is
       Button : Adi.Core.Mouse_Button);
 
    overriding procedure On_Key_Down
-     (W : in out Track_Widget; Scancode : Adi.SDL.Events.SDL_Scancode;
-      Key_Mod : Adi.SDL.Events.SDL_Keymod; Repeat : Boolean);
+     (W : in out Track_Widget;
+      Scancode : Adi.SDL.Events.SDL_Scancode;
+      Key_Mod : Adi.SDL.Events.SDL_Keymod;
+      Repeat : Boolean);
 
    overriding procedure On_Key_Up
-     (W : in out Track_Widget; Scancode : Adi.SDL.Events.SDL_Scancode;
-      Key_Mod : Adi.SDL.Events.SDL_Keymod; Repeat : Boolean);
+     (W : in out Track_Widget;
+      Scancode : Adi.SDL.Events.SDL_Scancode;
+      Key_Mod : Adi.SDL.Events.SDL_Keymod;
+      Repeat : Boolean);
 
    package Views is new Adi.Widget.Extension (Track_Widget);
 end Timeline_View;

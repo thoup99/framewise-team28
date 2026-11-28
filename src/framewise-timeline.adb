@@ -1,3 +1,4 @@
+
 package body Framewise.Timeline with SPARK_Mode is
 
    -----------------
@@ -369,6 +370,86 @@ package body Framewise.Timeline with SPARK_Mode is
       Insert_Sorted (S.Tracks (T), C);
       Ok := True;
    end Move;
+
+   --------------
+   -- Transfer --
+   --------------
+
+   procedure Transfer
+     (S : in out Sequence;
+      Clip_Name : Name;
+      On : Name;
+      To : Time;
+      Ok : out Boolean) is
+      Source_T : Track_Id;
+      Source_I : Clip_Index;
+      Dest_T   : constant Track_Id := Find_Track (S, On);
+      C        : Clip;
+   begin
+      Ok := False;
+      Find_Clip (S, Clip_Name, Source_T, Source_I);
+
+      --  Validate the destination before modifying the sequence.
+      if Source_T = 0 or else Dest_T = 0 or else To > Time'Last / 2 then
+         return;
+      end if;
+
+      C := S.Tracks (Source_T).Clips (Source_I);
+      pragma Assert (Clip_OK (S, C));
+
+      C.Start := To;
+      pragma Assert (Clip_OK (S, C));
+
+      if Source_T = Dest_T then
+         if Overlaps (S.Tracks (Dest_T), To, Length (C), Source_I) then
+            return;
+         end if;
+
+         Remove_At (S.Tracks (Source_T), Source_I);
+
+         pragma Assert (Well_Formed (S));
+         pragma Assert (Clip_OK (S, C));
+         pragma Assert
+           (not Overlaps (S.Tracks (Dest_T), To, Length (C), 0));
+
+         Insert_Sorted (S.Tracks (Dest_T), C);
+         pragma Assert (Well_Formed (S));
+      else
+         if S.Tracks (Dest_T).Count = Max_Clips then
+            return;
+         end if;
+
+         if Overlaps (S.Tracks (Dest_T), To, Length (C), 0) then
+            return;
+         end if;
+
+         Remove_At (S.Tracks (Source_T), Source_I);
+
+         pragma Assert (Well_Formed (S));
+         pragma Assert (Clip_OK (S, C));
+         pragma Assert
+           (not Overlaps (S.Tracks (Dest_T), To, Length (C), 0));
+
+         Insert_Sorted (S.Tracks (Dest_T), C);
+
+         --  Every destination clip remains valid.
+         pragma Assert
+           (for all K in 1 .. S.Tracks (Dest_T).Count =>
+              Clip_OK (S, S.Tracks (Dest_T).Clips (K)));
+
+         --  Destination clips remain ordered without overlap.
+         pragma Assert
+           (for all K in 1 .. S.Tracks (Dest_T).Count - 1 =>
+              Ends (S.Tracks (Dest_T).Clips (K)) <=
+                S.Tracks (Dest_T).Clips (K + 1).Start);
+
+         pragma Assert (Track_OK (S, S.Tracks (Dest_T)));
+         pragma Assert (Track_OK (S, S.Tracks (Source_T)));
+         pragma Assert (Well_Formed (S));
+      end if;
+
+      Ok := True;
+   end Transfer;
 
    ----------
    -- Trim --

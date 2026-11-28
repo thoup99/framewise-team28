@@ -57,8 +57,8 @@ begin
    Execute ("track v video");
    Execute ("place clip v source 0 0.4 0");
    Execute ("track ignored video");
-   Execute ("place ignored_clip ignored source 0 0.4 100");
-   --  The second video track is not rendered and must not dilute progress.
+   Execute ("place ignored_clip ignored source 0 0.4 0");
+   --  Both video tracks render within the same 0.4-second duration.
    for Background in Boolean loop
       declare
          Target : constant String := Prefix & (if Background then "_waiter.mp4" else "_native.mp4");

@@ -1,3 +1,4 @@
+
 with Ada.Text_IO;
 with Ada.Streams.Stream_IO;
 with Ada.Unchecked_Deallocation;
@@ -36,7 +37,7 @@ package body Framewise.Session is
       Ok : Boolean := False;
    begin
       case C.K is
-                  when Import =>
+         when Import =>
             if C.Length = 0 then
                declare
                   Length     : Duration_T;
@@ -116,6 +117,15 @@ package body Framewise.Session is
             Move (S.Seq, C.Mv_Name, C.To, Ok);
             if not Ok then
                Set (R, False, "err cannot move: unknown clip or overlap"); return;
+            end if;
+         when Commands.Transfer =>
+            Timeline.Transfer
+              (S.Seq, C.Xfer_Name, C.Xfer_Track, C.Xfer_To, Ok);
+            if not Ok then
+               Set
+                 (R, False,
+                  "err cannot transfer: unknown clip/track, full track, or overlap");
+               return;
             end if;
          when Trim =>
             Trim (S.Seq, C.Tr_Name, C.New_In, C.New_Out, Ok);
