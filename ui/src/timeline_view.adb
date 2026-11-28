@@ -4,11 +4,10 @@ with Adi.Core; use Adi.Core;
 with Adi.Widget; use Adi.Widget;
 with Ada.Strings.Fixed;
 with Framewise;
-with Framewise.Timeline;
 
 package body Timeline_View is
    use type Framewise.Time;
-   use type Framewise.Timeline.Track_Id;
+   use type Framewise.Session.Track_Id;
 
    Gutter : constant Pixel_Type := 110.0;
    Ruler_Height : constant Pixel_Type := 30.0;
@@ -23,7 +22,7 @@ package body Timeline_View is
    --  The ruler occupies the first 30 pixels; each track row is 48 high.
    function Track_At
      (W : Track_Widget; Y : Pixel_Type)
-      return Framewise.Timeline.Track_Id
+      return Framewise.Session.Track_Id
    is
       G : constant Rectangle := Get_Geometry (W);
       Row : Pixel_Type := G.Y + Ruler_Height;
@@ -54,7 +53,7 @@ package body Timeline_View is
 
    function Track_Row
      (W : Track_Widget;
-      Target : Framewise.Timeline.Track_Id)
+      Target : Framewise.Session.Track_Id)
       return Pixel_Type
    is
       G : constant Rectangle := Get_Geometry (W);
@@ -190,7 +189,7 @@ package body Timeline_View is
             Seq : constant Framewise.Session.Sequence_View :=
               W.Read_Sequence.all;
 
-            Dest : constant Framewise.Timeline.Track_Id :=
+            Dest : constant Framewise.Session.Track_Id :=
               Track_At (W, W.Drag_Current_Y);
 
             Duration : Framewise.Time := 0;
@@ -796,7 +795,7 @@ package body Timeline_View is
                                  if Ghost_Right > Ghost_Left then
                                     declare
                                        Dest : constant
-                                         Framewise.Timeline.Track_Id :=
+                                         Framewise.Session.Track_Id :=
                                            (if W.Drag_Trim_Left
                                                or else W.Drag_Trim_Right
                                             then 0
@@ -886,7 +885,7 @@ package body Timeline_View is
            and then not W.Drag_Trim_Right
          then
             declare
-               Dest : constant Framewise.Timeline.Track_Id :=
+               Dest : constant Framewise.Session.Track_Id :=
                  Track_At (W, W.Drag_Current_Y);
             begin
                if Dest /= 0 then
@@ -1438,10 +1437,10 @@ package body Timeline_View is
          end if;
 
          declare
-            Dest : constant Framewise.Timeline.Track_Id :=
+            Dest : constant Framewise.Session.Track_Id :=
               Track_At (W, Y);
 
-            Source : constant Framewise.Timeline.Track_Id :=
+            Source : constant Framewise.Session.Track_Id :=
               Track_At (W, W.Drag_Start_Y);
 
             New_Ticks : constant Framewise.Time :=
