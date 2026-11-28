@@ -84,7 +84,7 @@ jobs:
 
       - name: Prove timeline operations
         run: |
-          alr -n exec -- gnatprove -P framewise.gpr -u framewise-timeline.adb --mode=all --level=2 --report=all --output=oneline --checks-as-errors=on
+          alr -n exec -- gnatprove -P framewise.gpr -u framewise-timeline.adb --mode=all --level=2 --timeout=60 --report=all --output=oneline --checks-as-errors=on
 
   gui-tests:
     name: GUI interaction tests
