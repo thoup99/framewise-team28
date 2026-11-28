@@ -1,3 +1,4 @@
+
 package body Framewise.Commands with SPARK_Mode => Off is
    --  Off for 'Value / 'Image. Hand-rolling the number parser in SPARK
    --  is a fair small task.
@@ -353,6 +354,14 @@ package body Framewise.Commands with SPARK_Mode => Off is
             if G then
                C := (K => Move, Mv_Name => Names (1), To => Times (1));
             end if;
+         elsif Verb = "transfer" then
+            Need (4, 4); Get_Name (2, 1); Get_Name (3, 2); Get_Time (4, 1);
+            if G then
+               C := (K => Transfer,
+                     Xfer_Name => Names (1),
+                     Xfer_Track => Names (2),
+                     Xfer_To => Times (1));
+            end if;
          elsif Verb = "trim" then
             Need (4, 4); Get_Name (2, 1); Get_Time (3, 1); Get_Time (4, 2);
             if G then
@@ -446,6 +455,9 @@ package body Framewise.Commands with SPARK_Mode => Off is
               & Image_Time (C.Start);
          when Move =>
             return "move " & Image (C.Mv_Name) & " " & Image_Time (C.To);
+         when Transfer =>
+            return "transfer " & Image (C.Xfer_Name) & " " & Image (C.Xfer_Track)
+              & " " & Image_Time (C.Xfer_To);
          when Trim =>
             return "trim " & Image (C.Tr_Name) & " " & Image_Time (C.New_In) & " "
               & Image_Time (C.New_Out);

@@ -1,3 +1,4 @@
+
 package body Framewise.Timeline with SPARK_Mode is
 
    -----------------
@@ -369,6 +370,53 @@ package body Framewise.Timeline with SPARK_Mode is
       Insert_Sorted (S.Tracks (T), C);
       Ok := True;
    end Move;
+
+   --------------
+   -- Transfer --
+   --------------
+
+   procedure Transfer
+     (S : in out Sequence;
+      Clip_Name : Name;
+      On : Name;
+      To : Time;
+      Ok : out Boolean) is
+      Source_T : Track_Id;
+      Source_I : Clip_Index;
+      Dest_T   : constant Track_Id := Find_Track (S, On);
+      C        : Clip;
+   begin
+      Ok := False;
+      Find_Clip (S, Clip_Name, Source_T, Source_I);
+
+      --  Validate the destination before modifying the sequence.
+      if Source_T = 0 or else Dest_T = 0 or else To > Time'Last / 2 then
+         return;
+      end if;
+
+      C := S.Tracks (Source_T).Clips (Source_I);
+      C.Start := To;
+
+      if Source_T = Dest_T then
+         --  The original clip is not an obstacle to its own movement.
+         if Overlaps (S.Tracks (Dest_T), To, Length (C), Source_I) then
+            return;
+         end if;
+      else
+         if S.Tracks (Dest_T).Count = Max_Clips then
+            return;
+         end if;
+         if Overlaps (S.Tracks (Dest_T), To, Length (C), 0) then
+            return;
+         end if;
+      end if;
+
+      --  All validation has succeeded, so this remains one atomic edit.
+      --  Removing first also allows same-track moves on a full track.
+      Remove_At (S.Tracks (Source_T), Source_I);
+      Insert_Sorted (S.Tracks (Dest_T), C);
+      Ok := True;
+   end Transfer;
 
    ----------
    -- Trim --

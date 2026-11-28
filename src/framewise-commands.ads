@@ -1,3 +1,4 @@
+
 --  The command language. One line, one operation. The document (.fw)
 --  is these lines; the GUI emits them; an agent emits them.
 --
@@ -7,6 +8,7 @@
 --    track    NAME [video|audio|both]               default video
 --    place    CLIP TRACK SOURCE IN OUT AT            clip of SOURCE [IN,OUT) at AT
 --    move     CLIP AT
+--    transfer CLIP TRACK AT                           move clip to another track
 --    trim     CLIP IN OUT
 --    split    CLIP AT RIGHTNAME
 --    delete   CLIP
@@ -32,7 +34,7 @@
 package Framewise.Commands with SPARK_Mode is
 
    type Kind is
-     (Import, Track, Place, Move, Trim, Split, Delete, Settings,
+     (Import, Track, Place, Move, Transfer, Trim, Split, Delete, Settings,
       List, Info, Plan, Export, Proxy, Undo, Save, Load, Comment, Empty);
 
    subtype Modeling is Kind range Import .. Settings;
@@ -56,6 +58,10 @@ package Framewise.Commands with SPARK_Mode is
          when Move =>
             Mv_Name : Name;
             To      : Time := 0;
+         when Transfer =>
+            Xfer_Name  : Name;
+            Xfer_Track : Name;
+            Xfer_To    : Time := 0;
          when Trim =>
             Tr_Name : Name;
             New_In, New_Out : Time := 0;
