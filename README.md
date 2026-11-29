@@ -328,3 +328,9 @@ library SPARK flow analysis (316 checks) pass. The proxy comparison's worst
 channel error was 2 and worst mean error below 0.0001. These are synthetic
 media checks, not a claim of support for JPEG formats beyond baseline 4:2:0.
 Full JPEG runtime-safety proof remains the Week 7–8 task.
+
+### Week 6: ISOBMFF resolution loop proof (P3 complete)
+
+All four Framewise.ISOBMFF units (Boxes, Tables, Resolve and the parent)
+prove with gnatprove --mode=all --level=2 and 0 unproved checks,
+including Well_Formed as the postcondition of Parse.

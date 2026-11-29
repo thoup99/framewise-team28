@@ -17,11 +17,20 @@ package body Framewise.ISOBMFF.Resolve with SPARK_Mode is
       Ticks : Time := 0;
    end record;
 
+   --  For the proof (P3): Run is never past the last stts entry, and
+   --  while samples are Left in it, Run names a real entry. A fresh
+   --  Clock (Run = 0, Left = 0) satisfies it.
+   function Clock_OK (Raw : Raw_Track; C : Clock) return Boolean is
+     (C.Run <= Raw.Time_Run_Count and then (if C.Left > 0 then C.Run >= 1))
+   with Ghost;
+
    procedure Advance
      (Raw   : Raw_Track;
       C     : in out Clock;
       Count : Natural;
-      Ok    : out Boolean);
+      Ok    : out Boolean)
+     with Pre  => Clock_OK (Raw, C),
+          Post => Clock_OK (Raw, C);
 
    procedure To_Framewise
      (Ticks     : Time;
@@ -36,7 +45,8 @@ package body Framewise.ISOBMFF.Resolve with SPARK_Mode is
       T          : in out Track;
       C          : in out Clock;
       Ok         : out Boolean)
-     with Post => (if Ok then Track_OK (T, Mdat_First, Mdat_Last));
+     with Pre  => Clock_OK (Raw, C),
+          Post => (if Ok then Track_OK (T, Mdat_First, Mdat_Last));
 
    procedure Resolve_Audio
      (Raw        : Raw_Track;
@@ -45,7 +55,8 @@ package body Framewise.ISOBMFF.Resolve with SPARK_Mode is
       T          : in out Track;
       C          : in out Clock;
       Ok         : out Boolean)
-     with Post => (if Ok then Track_OK (T, Mdat_First, Mdat_Last));
+     with Pre  => Clock_OK (Raw, C),
+          Post => (if Ok then Track_OK (T, Mdat_First, Mdat_Last));
 
    function Tables_Agree (Raw : Raw_Track) return Boolean is
       Total      : Natural := 0;  --  samples counted so far
@@ -126,6 +137,7 @@ package body Framewise.ISOBMFF.Resolve with SPARK_Mode is
       Ok := False;
 
       while Need > 0 loop
+         pragma Loop_Invariant (Clock_OK (Raw, C));
          if C.Left = 0 then
             --  This run is used up: go to the next. Tables_Agree makes
             --  sure there is one, but a missing one must not raise.
@@ -240,6 +252,9 @@ package body Framewise.ISOBMFF.Resolve with SPARK_Mode is
 
          pragma Loop_Invariant
            (for all J in 1 .. I => Inside (T.Samples (J), Mdat_First, Mdat_Last));
+         --  Sample I is not counted off its chunk yet, so Left - 1 below
+         --  cannot go negative; and the clock is fit for Advance.
+         pragma Loop_Invariant (Left > 0 and then Clock_OK (Raw, C));
 
          --  5. Get ready for sample I + 1. Its offset is only worked out
          --  if it is in this same chunk; a new chunk has its own offset.
@@ -335,6 +350,12 @@ package body Framewise.ISOBMFF.Resolve with SPARK_Mode is
 
          pragma Loop_Invariant
            (for all J in 1 .. K => Inside (T.Samples (J), Mdat_First, Mdat_Last));
+         --  Used + In_Chunk <= Sample_Count, so the sum below cannot
+         --  overflow; and the clock is fit for Advance.
+         pragma Loop_Invariant
+           (Used <= Raw.Sample_Count
+            and then In_Chunk <= Raw.Sample_Count - Used
+            and then Clock_OK (Raw, C));
 
          --  5. Step the clock over every PCM sample of this chunk.
          Used := Used + In_Chunk;

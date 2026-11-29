@@ -97,7 +97,9 @@ package Framewise.ISOBMFF with SPARK_Mode is
 
    function Inside (S : Sample; First, Last : Natural) return Boolean is
      (S.Offset >= First and then S.Offset <= Last
-      and then S.Size <= Last - S.Offset + 1);
+      and then (S.Size = 0 or else S.Size - 1 <= Last - S.Offset));
+   --  The last line means S.Size <= Last - S.Offset + 1, written so that
+   --  it cannot overflow when Last = Natural'Last (P3).
 
    function Track_OK (T : Track; First, Last : Natural) return Boolean is
      (for all I in 1 .. T.Count => Inside (T.Samples (I), First, Last));
