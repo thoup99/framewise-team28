@@ -1,6 +1,7 @@
 --  framewise: the command-line front end.
 --
 --     framewise_cli                 REPL on stdin, one response line per command
+--     framewise_cli -I | -interactive   numbered menu
 --     framewise_cli edit.fw          run a file, then keep reading stdin
 --     framewise_cli -c "load edit.fw" -c "plan out.mp4"
 --
@@ -15,6 +16,7 @@
 with Ada.Command_Line; use Ada.Command_Line;
 with Ada.Text_IO;      use Ada.Text_IO;
 with Framewise.Session;
+with Framewise_Menu;
 
 procedure Framewise_CLI is
    package FS renames Framewise.Session;
@@ -35,6 +37,18 @@ procedure Framewise_CLI is
    end Run;
 
 begin
+   if Argument_Count > 0
+     and then (Argument (1) = "-I" or else Argument (1) = "-interactive")
+   then
+      if Argument_Count /= 1 then
+         Put_Line (Standard_Error, "Usage: framewise_cli [-I | -interactive]");
+         Set_Exit_Status (Failure);
+      else
+         Framewise_Menu;
+      end if;
+      return;
+   end if;
+
    while I <= Argument_Count loop
       if Argument (I) = "-c" and then I < Argument_Count then
          Run (Argument (I + 1));
