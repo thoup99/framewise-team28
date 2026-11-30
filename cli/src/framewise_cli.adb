@@ -14,9 +14,7 @@
 
 with Ada.Command_Line; use Ada.Command_Line;
 with Ada.Text_IO;      use Ada.Text_IO;
-with Framewise.Session;    
-
-with FFmpeg.Version;
+with Framewise.Session;
 
 procedure Framewise_CLI is
    package FS renames Framewise.Session;
@@ -30,14 +28,13 @@ procedure Framewise_CLI is
    begin
       FS.Execute (S, Line, R);
       Put_Line (FS.Image (R));
+      Flush;
       if not R.Ok then
-         Failures := Failures + 1;
+         Failures := Natural'Min (Failures + 1, 255);
       end if;
    end Run;
 
 begin
-   Put_Line (FFmpeg.Version.Version);
-
    while I <= Argument_Count loop
       if Argument (I) = "-c" and then I < Argument_Count then
          Run (Argument (I + 1));
@@ -48,11 +45,11 @@ begin
       end if;
    end loop;
 
-   if Argument_Count = 0 or else (Argument_Count >= 1 and then Argument (1) /= "-c") then
+   if Argument_Count = 0 or else Argument (1) /= "-c" then
       while not End_Of_File loop
          Run (Get_Line);
       end loop;
    end if;
 
-   Set_Exit_Status (Exit_Status (Natural'Min (Failures, 255)));
+   Set_Exit_Status (Exit_Status (Failures));
 end Framewise_CLI;
