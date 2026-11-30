@@ -19,6 +19,7 @@ with Ada.Text_IO;           use Ada.Text_IO;
 with Ada.Strings;           use Ada.Strings;
 with Ada.Strings.Fixed;     use Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Framewise;
 with Framewise.Session;
 
 procedure Framewise_Menu is
@@ -166,12 +167,16 @@ begin
 
                when 3 =>
                   declare
-                     N    : constant String := Ask ("Source name (e.g. take1)");
-                     F    : constant String := Ask ("File (e.g. take1.mp4)");
-                     Len  : constant String := Ask ("Length in seconds");
-                     Kind : constant String := Ask ("Kind video/audio/both (blank = both)");
+                     N : constant String := Ask ("Source name (e.g. take1)");
+                     F : constant String := Ask ("File path (e.g. take1.mp4)");
                   begin
-                     Edit ("import " & N & " " & F & " " & Len & Opt (Kind));
+                     if F'Length not in 1 .. Framewise.Max_Path
+                       or else (for some C of F => C in '"' | ASCII.CR | ASCII.LF)
+                     then
+                        Put_Line ("  err invalid source file path");
+                     else
+                        Edit ("import " & N & " " & FS.Quote_Path (F));
+                     end if;
                   end;
 
                when 4 =>
