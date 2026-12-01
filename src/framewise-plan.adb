@@ -36,6 +36,17 @@ package body Framewise.Plan is
             end if;
          end if;
       end loop;
+
+      --  Keep the existing audio-track choice when one is available.
+      --  Otherwise, use embedded audio from the selected Both track.
+      if ATr = 0 and then VT /= 0 and then S.Tracks (VT).Kind = Both then
+         for I in 1 .. S.Tracks (VT).Count loop
+            if S.Sources (S.Tracks (VT).Clips (I).Src).Kind in Audio | Both then
+               ATr := VT;
+               exit;
+            end if;
+         end loop;
+      end if;
    end Select_Tracks;
 
    function Output_Duration (S : Sequence) return Time is
@@ -89,6 +100,12 @@ package body Framewise.Plan is
          Parts  : Natural := 0;
          function Tag (I : Natural) return String is (Label & Img (I));
 
+         procedure Emit_Silence (Span : Time) is
+         begin
+            Put ("anullsrc=r=" & Img (Cfg.Sample_Rate) & ":cl=stereo,atrim=duration="
+                 & Sec (Span) & "[" & Tag (Parts) & "];");
+         end Emit_Silence;
+
       begin
          for I in 1 .. Tr.Count loop
             declare
@@ -102,8 +119,7 @@ package body Framewise.Plan is
                           & ":rate=" & Img (Cfg.FPS) & ":duration=" & Sec (C.Start - Cursor)
                           & "[" & Tag (Parts) & "];");
                   else
-                     Put ("anullsrc=r=" & Img (Cfg.Sample_Rate) & ":cl=stereo,atrim=duration="
-                          & Sec (C.Start - Cursor) & "[" & Tag (Parts) & "];");
+                     Emit_Silence (C.Start - Cursor);
                   end if;
                end if;
                Parts := Parts + 1;
@@ -112,6 +128,8 @@ package body Framewise.Plan is
                        & ":end=" & Sec (C.Src_Out) & ",setpts=PTS-STARTPTS,scale="
                        & Img (Cfg.Width) & ":" & Img (Cfg.Height) & ",fps=" & Img (Cfg.FPS)
                        & "[" & Tag (Parts) & "];");
+               elsif Tr.Kind = Both and then S.Sources (C.Src).Kind = Timeline.Video then
+                  Emit_Silence (Length (C));
                else
                   Put ("[" & Img (Input_Of (C.Src)) & ":a]atrim=start=" & Sec (C.Src_In)
                        & ":end=" & Sec (C.Src_Out) & ",asetpts=PTS-STARTPTS[" & Tag (Parts) & "];");
