@@ -139,6 +139,7 @@ jobs:
         env:
           SDL_VIDEODRIVER: dummy
           SDL_RENDER_DRIVER: software
+        shell: bash
         run: python3 tests/run_regressions.py 2>&1 | tee regression.log
 
       - name: Upload GUI regression diagnostics

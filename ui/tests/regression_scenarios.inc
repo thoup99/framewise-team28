@@ -92,7 +92,10 @@
                 "Untitled window title");
          Check (Current_Filter = All_Media, "All must be the default filter");
          Check (Has_State (+Filter_Buttons (All_Media), State_Selected), "All filter highlight");
-         Check (Has_State (+Play_Button, State_Disabled), "Playback must remain unavailable");
+         Check (not Has_State (+Play_Button, State_Disabled), "Play control is available");
+         Clicked (+Play_Button);
+         Check (not Has_State (+Play_Button, State_Selected),
+                "Playback does not start with an empty timeline");
          Check (Get_Child_Handle (+Placement_Row, 2) = Widget_Handle'(+Source_Choice),
                 "Media selector must precede target track");
          Check (Get_Child_Handle (+Placement_Row, 4) = Widget_Handle'(+Track_Choice),
