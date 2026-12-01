@@ -20,6 +20,7 @@ procedure Tests is
    procedure Test_Timeline;
    procedure Test_Commands;
    procedure Test_Session;
+   procedure Test_Both_Track_Plan;
    procedure Test_FFmpeg;
    function Sec (S : String) return Time;
 
@@ -261,6 +262,37 @@ procedure Tests is
       Check ("proxy unknown source", not R.Ok and History_Length (S) = 2);
    end Test_Session;
 
+   procedure Test_Both_Track_Plan is
+      use Framewise.Session;
+      S : Framewise.Session.Session;
+      R : Response;
+      function Has (Sub : String) return Boolean is
+        (for some I in 1 .. R.Length - Sub'Length + 1 =>
+           R.Text (I .. I + Sub'Length - 1) = Sub);
+   begin
+      Execute (S, "import silent silent.mp4 5 video", R);
+      Execute (S, "import sound sound.mp4 5 both", R);
+      Execute (S, "import music music.wav 5 audio", R);
+      Execute (S, "track v1 both", R);
+      Execute (S, "place c1 v1 silent 0 2 0", R);
+      Execute (S, "plan out.mp4", R);
+      Check ("video-only clips on a Both track keep a video-only plan",
+             R.Ok and Has ("[vout]") and not Has ("[aout]"));
+
+      Execute (S, "place c2 v1 sound 1 3 2", R);
+      Execute (S, "plan out.mp4", R);
+      Check ("Both track exports embedded audio and silence for video-only clips",
+             R.Ok and Has ("[aout]") and Has ("[1:a]atrim=start=1.00000")
+               and Has ("anullsrc=") and not Has ("[0:a]"));
+
+      Execute (S, "track a1 audio", R);
+      Execute (S, "place c3 a1 music 0 4 0", R);
+      Execute (S, "plan out.mp4", R);
+      Check ("separate audio track keeps priority over embedded audio",
+             R.Ok and Has ("[aout]") and Has ("[2:a]atrim")
+               and not Has ("[1:a]"));
+   end Test_Both_Track_Plan;
+
    procedure Test_FFmpeg is
       use type Interfaces.C.unsigned;
 
@@ -290,6 +322,7 @@ begin
    Test_Timeline;
    Test_Commands;
    Test_Session;
+   Test_Both_Track_Plan;
    Test_FFmpeg;
 
    New_Line;
