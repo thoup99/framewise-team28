@@ -100,6 +100,8 @@ package body Framewise.Plan is
          Parts  : Natural := 0;
          function Tag (I : Natural) return String is (Label & Img (I));
 
+         procedure Emit_Silence (Span : Time);
+
          procedure Emit_Silence (Span : Time) is
          begin
             Put ("anullsrc=r=" & Img (Cfg.Sample_Rate) & ":cl=stereo,atrim=duration="
